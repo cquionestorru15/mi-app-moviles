@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINDSET - TOTAL WAR</title>
+    <style>
+        :root { --bg: #050505; --card: #111113; --accent: #00ff9d; --red: #ff3131; --text: #f0f0f0; --gray: #222; }
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="apple-mobile-web-app-title" content="Mi App">
+
+<link rel="apple-touch-icon" href="tu-imagen-logo.png">        
+        body { 
+            margin: 0; font-family: 'Inter', sans-serif; 
+            background: var(--bg); color: var(--text); overflow-x: hidden; 
+        }
+
+        /* Fondo Mindset Potenciado */
+        .bg-elements {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 0; pointer-events: none;
+        }
+        .mindset-txt {
+            font-size: 14vw; font-weight: 900; color: rgba(255, 255, 255, 0.05);
+            text-transform: uppercase; letter-spacing: 15px;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.1));
+        }
+        .graph-icon { font-size: 10vw; opacity: 0.08; margin-top: -10px; }
+
+        .container { padding: 20px; position: relative; z-index: 1; max-width: 500px; margin: auto; }
+        
+        .main-quote {
+            text-align: center; min-height: 100px; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 1.1rem; line-height: 1.4;
+            color: var(--accent); border: 1px solid rgba(0, 255, 157, 0.2); 
+            margin-bottom: 25px; padding: 20px; background: rgba(0, 0, 0, 0.85);
+            border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card { background: var(--card); margin: 15px 0; padding: 20px; border-radius: 12px; border: 1px solid var(--gray); transition: 0.3s; }
+        .day { text-align: center; font-size: 1.2rem; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; }
+        .day:hover { border-color: var(--accent); background: #18181b; }
+        
+        .exercise { margin-top: 15px; padding: 15px; border-radius: 8px; background: rgba(255,255,255,0.02); border-left: 4px solid var(--gray); }
+        .exercise.done { opacity: 0.25; border-left-color: var(--accent); filter: grayscale(1); }
+
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        input { width: 65px; background: #000; color: #fff; border: 1px solid var(--gray); padding: 8px; border-radius: 5px; text-align: center; }
+        button { border: none; border-radius: 6px; padding: 12px 18px; cursor: pointer; font-weight: 800; text-transform: uppercase; font-size: 0.8rem; }
+        
+        .btn-finish { width: 100%; background: var(--accent); color: #000; margin-top: 20px; display: none; font-size: 1.2rem; padding: 20px; box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+        .btn-wall { width: 100%; background: transparent; border: 1px solid #444; color: #888; margin-top: 30px; }
+
+        /* Modal */
+        #modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); z-index: 100; justify-content: center; align-items: center;
+        }
+        .modal-content { background: #0a0a0a; padding: 30px; border-radius: 20px; border: 1px solid var(--accent); width: 85%; max-width: 400px; text-align: center; }
+        #commit-input { width: 100%; padding: 15px; margin: 20px 0; background: #000; border: 1px solid var(--gray); color: white; box-sizing: border-box; }
+        
+        .wall-list { text-align: left; max-height: 350px; overflow-y: auto; margin-top: 20px; font-size: 0.85rem; padding-right: 5px; }
+        .wall-item { padding: 10px 0; border-bottom: 1px solid #222; color: #ccc; line-height: 1.3; }
+    </style>
+</head>
+<body>
+    <div class="bg-elements">
+        <div class="mindset-txt">MINDSET</div>
+        <div class="graph-icon">📈</div>
+    </div>
+    
+    <div id="modal">
+        <div class="modal-content" id="modal-body"></div>
+    </div>
+
+    <div class="container" id="app"></div>
+
+    <script>
+        // BASE DE DATOS MASIVA RECUPERADA
+        const frasesSistema = [
+            "¿Ahora te das cuenta por qué te cambiaron?",
+            "Mírate: ¿Eres quien ella creía o el fracasado que ella temía?",
+            "La comodidad es la tumba de tu grandeza.",
+            "Mientras lloras, él está levantando el doble que tú.",
+            "Nadie vendrá a salvarte. Levanta esa mierda.",
+            "Tu pereza es un insulto a quienes creen en ti.",
+            "¿Viniste a entrenar o a dar lástima?",
+            "Si mueres hoy, ¿qué dirán? ¿Que lo intentaste o que te rendiste?",
+            "Tu ex no se acuerda de ti porque no eres nadie todavía.",
+            "El espejo no miente, tu ego sí.",
+            "O haces que pase, o dejas que te pase.",
+            "¿Vas a dejar que el tipo que te quitó todo trabaje más que tú?",
+            "Solo gana el que lo intenta mientras los demás solo miran.",
+            "Si te caes siete veces, levántate ocho.",
+            "El éxito es la suma de pequeños esfuerzos repetidos día tras día.",
+            "Un ganador es un perdedor que nunca se rindió.",
+            "Tu única competencia es la persona que viste en el espejo ayer.",
+            "El dolor es temporal, la gloria es eterna.",
+            "No te detengas cuando duela, detente cuando hayas terminado.",
+            "La disciplina te llevará donde la motivación no alcance.",
+            "El fracaso es solo la oportunidad de empezar de nuevo.",
+            "Mañana te alegrarás de haber empezado hoy.",
+            "La fatiga es mental. Tu cuerpo puede más.",
+            "¿Eres un espectador o el protagonista?",
+            "El dolor de la disciplina pesa gramos, el del arrepentimiento toneladas."
+        ];
+
+        const rutina = {
+            "Lunes": { "Pecho": [["Press plano","3x8"],["Press inclinado","3x10"],["Pec deck","3x12"]], "Hombro": [["Press militar","3x8"],["Elevaciones laterales","3x15"],["Pec deck inverso","3x10"]], "Tríceps": [["Extensión tríceps","3x12"],["Katana","3x12"],["Fondos","2x fallo"]] },
+            "Martes": { "Espalda": [["Jalón abierto","3x10"],["Jalón cerrado","3x10"],["Remo unilateral","3x10"],["Remo en T","3x10"]], "Bíceps": [["Curl predicador","3x12"],["Curl polea","3x12"],["Curl martillo","2x12"]] },
+            "Miércoles": { "Pierna": [["Prensa","3x10"],["Jaca","3x10"],["Extensión cuádriceps","3x10"],["Curl femoral","3x10"]], "Gemelos": [["Elevación pantorrillas","3x10"]], "Abdomen": [["Máquina abdominal","3x10"],["Abdominales","fallo"]] },
+            "Jueves": { "Pecho": [["Press plano","3x8"],["Press inclinado","3x10"],["Pec deck","3x12"]], "Espalda": [["Jalón abierto","3x10"],["Jalón cerrado","3x10"],["Remo unilateral","3x10"],["Remo en T","3x10"]] },
+            "Viernes": { "Hombro": [["Press militar","3x8"],["Elevaciones laterales","3x15"],["Pec deck inverso","3x10"]], "Bíceps": [["Curl predicador","3x12"],["Curl polea","3x12"],["Curl martillo","2x12"]], "Tríceps": [["Extensión tríceps","3x12"],["Katana","3x12"],["Fondos","2x fallo"]] }
+        };
+
+        const app = document.getElementById("app");
+        function getWall() { return JSON.parse(localStorage.getItem("war_wall") || "[]"); }
+
+        function obtenerFrase() {
+            let userFrases = getWall();
+            let pool = [...frasesSistema, ...userFrases];
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function mostrarDias() {
+            app.innerHTML = `
+                <h1 style="text-align:center; letter-spacing:3px;">GYM APP PRO</h1>
+                <div class="main-quote">"${obtenerFrase()}"</div>
+                ${Object.keys(rutina).map(dia => `<div class="card day" onclick="mostrarDia('${dia}')">${dia}</div>`).join('')}
+                <button class="btn-wall" onclick="verMuro()">MURO DE GUERRA</button>
+            `;
+        }
+
+        function mostrarDia(dia) {
+            let completados = 0; let total = 0;
+            let html = `<div class="topbar"><button class="back" onclick="mostrarDias()">←</button><h2>${dia}</h2><button class="back" style="color:var(--red); font-size:0.6rem" onclick="resetDia('${dia}')">RESET</button></div>`;
+            html += `<div class="main-quote" style="font-size:0.9rem; min-height:60px;">"${obtenerFrase()}"</div>`;
+            
+            for (let grupo in rutina[dia]) {
+                html += `<div class="card"><h3 style="color:var(--accent); margin:0 0 10px 0; font-size:0.9rem">${grupo}</h3>`;
+                rutina[dia][grupo].forEach(e => {
+                    total++;
+                    let key = dia + e[0];
+                    let peso = localStorage.getItem(key) || "";
+                    let done = localStorage.getItem(key+"done") === "true";
+                    if(done) completados++;
+                    html += `
+                        <div class="exercise ${done ? 'done':''}">
+                            <div style="display:flex; justify-content:space-between"><b>${e[0]}</b> <small>${e[1]}</small></div>
+                            <div style="margin-top:10px; display:flex; gap:10px;">
+                                <input type="number" value="${peso}" placeholder="kg" onchange="guardarPeso('${key}', this.value)">
+                                <button class="check" onclick="toggleEx('${dia}','${key}')" style="background:${done?'#333':''}; color:${done?'#aaa':''}">${done ? 'HECHO' : 'ENTRENAR'}</button>
+                            </div>
+                        </div>`;
+                });
+                html += `</div>`;
+            }
+            html += `<button id="finish-btn" class="btn-finish" style="display:${completados===total?'block':'none'}" onclick="abrirSellar('${dia}')">SELLAR DÍA ⚔️</button>`;
+            app.innerHTML = html;
+        }
+
+        function toggleEx(dia, key) {
+            let estado = localStorage.getItem(key+"done") === "true";
+            localStorage.setItem(key+"done", !estado);
+            mostrarDia(dia);
+        }
+
+        function guardarPeso(key, value) { localStorage.setItem(key, value); }
+
+        function abrirSellar(dia) {
+            document.getElementById("modal").style.display = "flex";
+            document.getElementById("modal-body").innerHTML = `
+                <h2 style="color:var(--accent)">DÍA COMPLETADO</h2>
+                <p style="font-size:0.9rem">No dejes que el esfuerzo se olvide. Escribe tu frase de hoy:</p>
+                <input type="text" id="commit-input" placeholder="Tu frase de guerra...">
+                <button class="check" style="width:100%; padding:15px" onclick="sellar('${dia}')">GRABAR EN EL MURO</button>
+                <button style="background:none; color:#555; margin-top:15px; font-size:0.7rem" onclick="cerrarModal()">SALTAR (Admitir debilidad)</button>
+            `;
+            document.getElementById("commit-input").focus();
+        }
+
+        function sellar(dia) {
+            let val = document.getElementById("commit-input").value;
+            if(val) {
+                let wall = getWall();
+                wall.push(val);
+                localStorage.setItem("war_wall", JSON.stringify(wall));
+            }
+            mostrarDias();
+            cerrarModal();
+        }
+
+        function verMuro() {
+            let wall = getWall();
+            document.getElementById("modal").style.display = "flex";
+            document.getElementById("modal-body").innerHTML = `
+                <h3 style="margin-top:0">MURO DE HONOR</h3>
+                <input type="text" id="new-q" placeholder="Escribe una nueva frase...">
+                <button class="check" style="width:100%" onclick="addFraseManual()">AÑADIR AL SISTEMA</button>
+                <div class="wall-list">
+                    ${wall.length > 0 ? wall.map(f => `<div class="wall-item">⚔️ ${f}</div>`).join('') : '<p style="color:#555">Aún no has sellado ningún día.</p>'}
+                    <p style="color:var(--accent); font-size:0.7rem; margin-top:20px;">FRASES DEL SISTEMA:</p>
+                    ${frasesSistema.map(f => `<div class="wall-item" style="opacity:0.6">⚙️ ${f}</div>`).join('')}
+                </div>
+                <button class="back" style="width:100%; margin-top:15px" onclick="cerrarModal()">CERRAR</button>
+            `;
+        }
+
+        function addFraseManual() {
+            let val = document.getElementById("new-q").value;
+            if(val) {
+                let wall = getWall(); wall.push(val);
+                localStorage.setItem("war_wall", JSON.stringify(wall));
+                verMuro();
+            }
+        }
+
+        function cerrarModal() { document.getElementById("modal").style.display = "none"; }
+        function resetDia(dia) { if(confirm("¿Rendirse?")) { for(let g in rutina[dia]) rutina[dia][g].forEach(e => localStorage.removeItem(dia+e[0]+"done")); mostrarDia(dia); } }
+
+        mostrarDias();
+    </script>
+</body>
+</html>
